@@ -1,0 +1,5 @@
+# build-std needs a nightly compiler. Last verified with
+# rustc 1.98.0-nightly (f46ec5218 2026-06-30).
+[toolchain]
+channel = "nightly"
+components = ["rust-src", "llvm-tools-preview"]

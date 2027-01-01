@@ -1,0 +1,12 @@
+/target
+# disk images and model weights: large, local, third-party licences
+fs.img
+/models/
+*.img
+*.safetensors
+# host junk
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*

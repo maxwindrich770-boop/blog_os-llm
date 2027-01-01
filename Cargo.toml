@@ -1,0 +1,43 @@
+[package]
+name = "blog_os"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# "sse" makes the bootloader enable SSE in CR0/CR4 before jumping to the
+# kernel — required since the kernel target generates SSE instructions.
+bootloader = { version = "0.9", features = ["map_physical_memory", "sse"] }
+x86_64 = "0.15"
+spin = "0.9"
+lazy_static = { version = "1.4", features = ["spin_no_std"] }
+pic8259 = "0.10"
+pc-keyboard = "0.7"
+linked_list_allocator = "0.10"
+libm = "0.2"
+
+# QEMU flags for `cargo run`: enough RAM for model weights on the heap, the
+# models disk (built by tools/llm_install.py) as primary slave IDE drive, and
+# the filesystem image (create once: `dd if=/dev/zero of=fs.img bs=1m
+# count=1`) as secondary master.
+# Pin the physical-memory mapping to P4 slot 192, far from the kernel heap
+# at 0x4444_4444_0000 (P4 slot 136). Left dynamic, bootloader 0.9 placed the
+# mapping low enough that with -m 2G it overlapped the heap's virtual range
+# and extend_heap died with PageAlreadyMapped.
+[package.metadata.bootloader]
+physical-memory-offset = "105553116266496" # 0x6000_0000_0000
+
+[package.metadata.bootimage]
+run-args = [
+    "-m", "4G",
+    "-drive", "file=models/models.img,format=raw,if=ide,index=1",
+    "-drive", "file=fs.img,format=raw,if=ide,index=2",
+]
+
+[profile.dev]
+panic = "abort"
+# The desktop renders whole frames in software at 60 Hz inside an emulator —
+# without optimization that's visibly laggy. Debug assertions stay on.
+opt-level = 2
+
+[profile.release]
+panic = "abort"
