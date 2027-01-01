@@ -75,16 +75,18 @@ try:
         print(f"[{time.strftime('%T')}] {model}: loaded={ok}, generating", flush=True)
         mon.type(prompt + "\n")
         time.sleep(5)
-        # Nothing is printed while the prompt is being processed: wait for the
-        # first reply text before looking for the end.
-        base = mon.shot(model + "_base")
-        t0 = time.time()
-        while time.time() - t0 < 900:
-            time.sleep(5)
-            box = changed_box(base, mon.shot(model + "_now"))
-            if box and (box[0] > 18 or box[1] > 18):
-                break
-        print(f"[{time.strftime('%T')}] {model}: first output after {time.time() - t0 + 5:.0f}s", flush=True)
+        # Chat models print nothing while the prompt is processed, so wait for
+        # the first reply text. Story models start at once (a fast one may
+        # already be done), so this wait would never end for them.
+        if chat:
+            base = mon.shot(model + "_base")
+            t0 = time.time()
+            while time.time() - t0 < 900:
+                time.sleep(5)
+                box = changed_box(base, mon.shot(model + "_now"))
+                if box and (box[0] > 18 or box[1] > 18):
+                    break
+            print(f"[{time.strftime('%T')}] {model}: first output after {time.time() - t0 + 5:.0f}s", flush=True)
         ok = wait_idle(mon, model, 1500, 30 if chat else 8)
         print(f"[{time.strftime('%T')}] {model}: generation finished={ok}", flush=True)
         mon.type("llm info\n")
