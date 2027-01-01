@@ -24,3 +24,5 @@ it), a port each, and an `fs.img` copy each (the kernel rewrites the whole
 image on every FS change). Fixed waits beat frame-stability detection: the
 blinking caret flips the frame hash ~0.5 Hz, so "the screen stopped changing"
 never triggers at an idle prompt.
+
+`measure.py` reproduces the numbers in the top-level README; usage is in its docstring.
